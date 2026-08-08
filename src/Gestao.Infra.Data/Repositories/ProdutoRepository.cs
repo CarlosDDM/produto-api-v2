@@ -39,9 +39,11 @@ public sealed class ProdutoRepository : IProdutoRepository
     public async Task<PagedList<Produto>> FindAllAsync(int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _context.Produto
-            .AsNoTracking();
+            .AsNoTracking()
+            .OrderBy(p => p.Name)
+            .ThenBy(p=> p.Id);
 
-        return await PaginationHelper.CreatePagedListAsync(query, pageNumber, pageSize);
+        return await PaginationHelper.CreatePagedListAsync(query, pageNumber, pageSize, cancellationToken);
 
     }
 

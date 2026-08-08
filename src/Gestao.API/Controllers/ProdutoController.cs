@@ -1,5 +1,4 @@
 using Gestao.API.Erros;
-using Gestao.API.Extensions;
 using Gestao.API.Models;
 using Gestao.Application.DTOs.Produto;
 using Gestao.Application.Interfaces;
@@ -42,12 +41,6 @@ public class ProdutoController : Controller
     public async Task<IActionResult> GetAll([FromQuery] PaginationParams paginationParams, CancellationToken cancellationToken)
     {
         var produtos = await _service.FindAllAsync(paginationParams.PageNumber, paginationParams.PageSize,cancellationToken);
-        Response.AddPaginationHeader
-            (
-                new PaginationHeader(
-                    paginationParams.PageNumber, paginationParams.PageSize, produtos.TotalCount, produtos.TotalPages
-                )
-            );
         return Ok(produtos);
     }
 

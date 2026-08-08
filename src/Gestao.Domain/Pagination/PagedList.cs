@@ -1,7 +1,8 @@
-﻿namespace Gestao.Domain.Pagination; 
+namespace Gestao.Domain.Pagination;
 
-public class PagedList<T> : List<T>
+public class PagedList<T>
 {
+    public IReadOnlyList<T> Items { get; set; }
     public int CurrentPage { get; set; }
     public int PageSize { get; set; }
     public int TotalCount { get; set; }
@@ -9,7 +10,7 @@ public class PagedList<T> : List<T>
 
     public PagedList(IEnumerable<T> items, int currentPage, int pageSize, int totalCount)
     {
-        AddRange(items);
+        Items = items.ToList();
         CurrentPage = currentPage;
         PageSize = pageSize;
         TotalCount = totalCount;

@@ -36,7 +36,7 @@ public class ProdutoService : IProdutoService
     public async Task<PagedList<ProdutoGetDTO>> FindAllAsync(int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var result = await _produtoRepository.FindAllAsync(pageNumber, pageSize, cancellationToken); 
-        var items = _mapper.Map<List<ProdutoGetDTO>>(result);
+        var items = _mapper.Map<List<ProdutoGetDTO>>(result.Items);
         return new PagedList<ProdutoGetDTO>(items, pageNumber, pageSize, result.TotalCount);
     }
 
