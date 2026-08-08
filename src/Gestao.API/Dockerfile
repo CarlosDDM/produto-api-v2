@@ -22,6 +22,24 @@ FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "src/Gestao.API/Gestao.API.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
+# Fase de geração do bundle de migrations
+FROM build AS migrations
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet tool install --global dotnet-ef --version 10.0.10
+ENV PATH="$PATH:/root/.dotnet/tools"
+RUN dotnet ef migrations bundle \
+    --project "src/Gestao.Infra.Data" \
+    --startup-project "src/Gestao.API" \
+    --configuration $BUILD_CONFIGURATION \
+    --output /app/efbundle \
+    --force
+
+# Fase do migrator: aplica as migrations pendentes e encerra
+FROM base AS migrator
+WORKDIR /app
+COPY --from=migrations /app/efbundle .
+ENTRYPOINT ["./efbundle"]
+
 # Fase final
 FROM base AS final
 WORKDIR /app

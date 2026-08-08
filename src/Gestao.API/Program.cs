@@ -1,7 +1,9 @@
 using Gestao.API.Authentication;
 using Gestao.API.Middlewares;
+using Gestao.Infra.Data.Context;
 using Gestao.Infra.Ioc;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +40,10 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {

@@ -18,10 +18,23 @@ services:
     restart: unless-stopped
     networks:
       - gestao-network
+  migrator:
+    build:
+      context: .
+      dockerfile: src/Gestao.API/Dockerfile
+      target: migrator
+    container_name: gestao-migrator
+    command: ["--connection", "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - gestao-network
   api:
     build:
       context: .
       dockerfile: src/Gestao.API/Dockerfile
+      target: final
     container_name: gestao-api
     ports:
       - 5000:8080
@@ -33,6 +46,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
     networks:
       - gestao-network
 
